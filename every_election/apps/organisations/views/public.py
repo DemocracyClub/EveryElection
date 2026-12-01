@@ -4,7 +4,13 @@ from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Prefetch, Q
 from django.http import FileResponse, Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
-from django.views.generic import DetailView, ListView, TemplateView, View
+from django.views.generic import (
+    DetailView,
+    ListView,
+    RedirectView,
+    TemplateView,
+    View,
+)
 from elections.models import Election
 from organisations.models import (
     Organisation,
@@ -123,6 +129,11 @@ class DivisionsetRedirectView(View):
             pk=divisionset_id,
         )
         return HttpResponseRedirect(divisionset.get_absolute_url())
+
+
+class DivisionsetListRedirectView(RedirectView):
+    permanent = False
+    pattern_name = "organisation_view"
 
 
 class DivisionsetDetailView(DivisionSetLookupMixin, DetailView):
