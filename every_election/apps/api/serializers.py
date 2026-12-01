@@ -61,13 +61,30 @@ org_fields = (
     "end_date",
     "created",
     "modified",
+    "division_sets_url",
 )
+
+
+def division_sets_url_field():
+    """
+    A link to the list of an organisation's division sets.
+
+    It is always present, even for organisations with no division sets
+    (the list will be empty), so that it doesn't cost a query per
+    organisation in list responses.
+    """
+    return NaturalKeyHyperlinkedField(
+        view_name="api:divisionset-organisation-list",
+        source="*",
+        read_only=True,
+    )
 
 
 class OrganisationSerializer(serializers.ModelSerializer):
     url = NaturalKeyHyperlinkedField(
         view_name="api:organisation-detail", source="*", read_only=True
     )
+    division_sets_url = division_sets_url_field()
 
     class Meta:
         model = Organisation
@@ -79,6 +96,7 @@ class OrganisationGeoSerializer(GeoFeatureModelSerializer):
     url = NaturalKeyHyperlinkedField(
         view_name="api:organisation-geo", source="*", read_only=True
     )
+    division_sets_url = division_sets_url_field()
 
     def get_geography_model(self, obj):
         return obj.geographies.latest().geography
