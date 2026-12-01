@@ -3,6 +3,7 @@ from django.urls import re_path
 from .views import (
     AllBoundaryReviewsView,
     DivisionsetDetailView,
+    DivisionsetListRedirectView,
     DivisionsetRedirectView,
     OrganisationDetailView,
     OrganisationsFilterView,
@@ -33,6 +34,11 @@ urlpatterns = [
         r"^divisionsets/(?P<divisionset_id>\d+)/$",
         DivisionsetRedirectView.as_view(),
         name="divset_pk_redirect_view",
+    ),
+    re_path(
+        r"^(?P<organisation_type>[-\w]+)/(?P<official_identifier>[-\w]+)/(?P<date>\d{4}-\d{2}-\d{2})/division_sets/$",
+        DivisionsetListRedirectView.as_view(),
+        name="divset_list_redirect_view",
     ),
     # divisionset detail page
     re_path(
