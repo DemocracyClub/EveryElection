@@ -109,6 +109,24 @@ class TestDivisionsetRedirectView(DivisionSetViewTestCase):
         self.assertEqual(404, resp.status_code)
 
 
+class TestDivisionsetListRedirectView(DivisionSetViewTestCase):
+    def test_redirects_to_organisation_page(self):
+        resp = self.client.get(f"{ORG_URL}/division_sets/")
+        self.assertRedirects(resp, f"{ORG_URL}/", status_code=302)
+
+    def test_keeps_requested_date(self):
+        # The organisation page accepts any date in the organisation's
+        # lifetime, so there's no need to look it up to redirect.
+        resp = self.client.get(
+            "/organisations/local-authority/TEST1/2024-01-01/division_sets/"
+        )
+        self.assertRedirects(
+            resp,
+            "/organisations/local-authority/TEST1/2024-01-01/",
+            status_code=302,
+        )
+
+
 class TestPMTilesViewInProduction(DivisionSetViewTestCase):
     @override_settings(PUBLIC_DATA_BUCKET="test-bucket")
     def test_redirects_to_detail_page(self):
