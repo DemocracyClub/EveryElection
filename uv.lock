@@ -1964,7 +1964,7 @@ wheels = [
 
 [[package]]
 name = "uk-election-timetables"
-version = "5.0.2"
+version = "5.1.0"
 source = { editable = "packages/uk-election-timetables" }
 
 [package.dev-dependencies]
