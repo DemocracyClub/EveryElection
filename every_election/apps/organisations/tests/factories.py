@@ -13,9 +13,9 @@ from organisations.models import (
     OrganisationDivisionSet,
     OrganisationGeography,
     OrganisationGeographySubdivided,
+    ReviewStatus,
     TerritoryCode,
 )
-from organisations.models.divisions import ReviewStatus
 
 
 class OrganisationFactory(factory.django.DjangoModelFactory):

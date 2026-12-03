@@ -24,9 +24,10 @@ from organisations.boundaries.boundary_bot.spider import (
     SpiderWrapper,
 )
 from organisations.boundaries.constants import LGBCE_SLUG_TO_ORG_SLUG
-from organisations.models import Organisation, OrganisationBoundaryReview
-from organisations.models.divisions import (
+from organisations.models import (
     EditStatus,
+    Organisation,
+    OrganisationBoundaryReview,
     OrganisationBoundaryReviewCorrectionSlip,
     ReviewStatus,
 )

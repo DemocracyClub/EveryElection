@@ -3,7 +3,7 @@ from unittest import mock
 from data_provider import base_data
 from django.test import TestCase
 from organisations.boundaries.boundary_bot.scraper import LgbceScraper
-from organisations.models.divisions import (
+from organisations.models import (
     OrganisationBoundaryReviewCorrectionSlip,
     ReviewStatus,
 )

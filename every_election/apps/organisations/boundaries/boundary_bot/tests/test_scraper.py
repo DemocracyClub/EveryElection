@@ -7,7 +7,7 @@ from organisations.boundaries.boundary_bot.scraper import (
     LgbceScraper,
     ScraperException,
 )
-from organisations.models.divisions import (
+from organisations.models import (
     EditStatus,
     OrganisationBoundaryReview,
     OrganisationBoundaryReviewCorrectionSlip,
