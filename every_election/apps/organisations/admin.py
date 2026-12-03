@@ -146,6 +146,7 @@ class OrganisationBoundaryReviewAdmin(admin.ModelAdmin):
         "public_visibility",
         "status",
         "latest_event",
+        "review_body",
     )
     list_select_related = ["organisation"]
 
