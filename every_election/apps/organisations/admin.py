@@ -6,6 +6,7 @@ from django.urls import path, reverse
 from django.views.generic import FormView
 from organisations.boundaries.lgbce_review_helper import LGBCEReviewHelper
 from organisations.models import (
+    BoundaryReviewBody,
     DivisionProblem,
     Organisation,
     OrganisationBoundaryReview,
@@ -138,13 +139,14 @@ class OrganisationBoundaryReviewCorrectionSliplInline(admin.TabularInline):
 class OrganisationBoundaryReviewAdmin(admin.ModelAdmin):
     # List view
     search_fields = ("organisation__common_name", "slug")
-    list_display = ("lgbce_review_title", "status", "latest_event")
+    list_display = ("title", "status", "latest_event")
     list_filter = (
         ReadyForProcessingListFilter,
         HasCorrectionsIssuedFilter,
         "public_visibility",
         "status",
         "latest_event",
+        "review_body",
     )
     list_select_related = ["organisation"]
 
@@ -153,7 +155,7 @@ class OrganisationBoundaryReviewAdmin(admin.ModelAdmin):
 
     def get_inlines(self, request, obj):
         # Only display the inline correction slip a review has corrections
-        if obj.correction_slips.exists():
+        if obj and obj.correction_slips.exists():
             return [OrganisationBoundaryReviewCorrectionSliplInline]
         return super().get_inlines(request, obj)
 
@@ -175,6 +177,7 @@ admin.site.register(
     OrganisationChangeLegislationAdmin,
 )
 admin.site.register(OrganisationChange, OrganisationChangeAdmin)
+admin.site.register(BoundaryReviewBody)
 
 admin.site.register(Organisation, OrganisationAdmin)
 admin.site.register(OrganisationDivision, OrganisationDivisionAdmin)

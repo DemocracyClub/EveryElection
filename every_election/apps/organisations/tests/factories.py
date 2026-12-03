@@ -2,6 +2,7 @@ from datetime import date
 
 import factory
 from organisations.models import (
+    BoundaryReviewBody,
     DivisionGeography,
     DivisionGeographySubdivided,
     Organisation,
@@ -138,6 +139,9 @@ class IncompleteOrganisationBoundaryReviewFactory(
     class Meta:
         model = OrganisationBoundaryReview
 
+    review_body = factory.LazyFunction(
+        lambda: BoundaryReviewBody.objects.get(short_name="LGBCE")
+    )
     organisation = factory.SubFactory(OrganisationFactory)
     divisionset = None
     boundaries_url = "/sites/default/files/2023-03/polygons.zip"
@@ -162,6 +166,9 @@ class CompletedOrganisationBoundaryReviewFactory(
     class Meta:
         model = OrganisationBoundaryReview
 
+    review_body = factory.LazyFunction(
+        lambda: BoundaryReviewBody.objects.get(short_name="LGBCE")
+    )
     organisation = factory.SubFactory(OrganisationFactory)
     divisionset = factory.SubFactory(OrganisationDivisionSetFactory)
     boundaries_url = "/sites/default/files/2023-03/polygons.zip"
@@ -197,6 +204,9 @@ class UnprocessedOrganisationBoundaryReviewFactory(
     class Meta:
         model = OrganisationBoundaryReview
 
+    review_body = factory.LazyFunction(
+        lambda: BoundaryReviewBody.objects.get(short_name="LGBCE")
+    )
     organisation = factory.SubFactory(OrganisationFactory)
     divisionset = None
     boundaries_url = "/sites/default/files/2023-03/polygons.zip"

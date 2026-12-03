@@ -5,7 +5,7 @@ from django.db.models import Q
 from django_extensions.db.models import TimeStampedModel
 from elections.baker import send_event
 
-from .divisions import OrganisationDivisionSet
+from .divisions import OrganisationDivisionSet, TerritoryCode
 from .organisations import OrganisationChange
 
 
@@ -55,6 +55,9 @@ class OrganisationBoundaryReview(TimeStampedModel):
     divisionset = models.OneToOneField(
         OrganisationDivisionSet, null=True, blank=True, on_delete=models.CASCADE
     )
+    review_body = models.ForeignKey(
+        "BoundaryReviewBody", on_delete=models.CASCADE
+    )
     legislation_title = models.CharField(blank=True, default="")
     slug = models.CharField()
     consultation_url = models.URLField(blank=True, default="")
@@ -74,13 +77,14 @@ class OrganisationBoundaryReview(TimeStampedModel):
     objects = OrganisationBoundaryReviewQuerySet.as_manager()
 
     def __str__(self):
-        return f"{self.lgbce_review_title}"
+        return self.title
 
     @property
-    def lgbce_review_title(self):
-        return (
-            f"LGBCE review for {self.organisation.common_name} ({self.status})"
-        )
+    def title(self):
+        title = f"{self.review_body.short_name} review for {self.organisation.common_name} ({self.status})"
+        if self.effective_date:
+            title += f" {self.effective_date:%Y}"
+        return title
 
     @property
     def s3_directory_key(self):
@@ -253,3 +257,29 @@ class OrganisationChangeLegislation(TimeStampedModel):
         if self.legislation_title:
             return self.legislation_title
         return self.provisional_name
+
+
+class BoundaryReviewBody(models.Model):
+    """
+    An organisation that conducts boundary reviews
+    e.g: LGBCE, DBCC, etc
+    """
+
+    full_name = models.TextField(blank=False)
+    short_name = models.TextField(blank=False)
+    url = models.URLField(blank=False)
+    territory_code = models.CharField(
+        blank=False,
+        max_length=10,
+        choices=TerritoryCode.choices,
+        verbose_name="Territory",
+    )
+    start_date = models.DateField(blank=True, null=True, default=None)
+    end_date = models.DateField(blank=True, null=True, default=None)
+    notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        verbose_name_plural = "Boundary Review Bodies"
+
+    def __str__(self):
+        return self.full_name
