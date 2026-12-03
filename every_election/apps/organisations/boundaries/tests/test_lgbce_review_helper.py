@@ -7,6 +7,7 @@ from botocore.exceptions import ClientError
 from django.test import TestCase, override_settings
 from moto import mock_aws
 from organisations.boundaries.lgbce_review_helper import LGBCEReviewHelper
+from organisations.models import BoundaryReviewBody
 from organisations.tests.factories import (
     CompletedOrganisationBoundaryReviewFactory,
     IncompleteOrganisationBoundaryReviewFactory,
@@ -26,6 +27,17 @@ def get_content_length(s3_client, bucket, key):
 @mock_aws
 @override_settings(LGBCE_BUCKET=TEST_LGBCE_MIRROR_BUCKET)
 class TestLGBCEReviewHelper(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def setUp(self):
         # Don't do anything unintended
         os.environ["AWS_ACCESS_KEY_ID"] = "testing"

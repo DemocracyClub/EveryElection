@@ -10,6 +10,7 @@ from django.urls import reverse
 from elections.tests.factories import ElectedRoleFactory
 from moto import mock_aws
 from organisations.models import (
+    BoundaryReviewBody,
     DivisionProblem,
     OrganisationGeographyProblem,
     OrganisationProblem,
@@ -213,6 +214,17 @@ def get_content_length(s3_client, bucket, key):
 
 @mock_aws
 class WriteCSVToS3Tests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def setUp(self):
         # Don't do anything unintended
         os.environ["AWS_ACCESS_KEY_ID"] = "testing"

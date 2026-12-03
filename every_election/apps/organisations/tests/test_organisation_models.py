@@ -5,6 +5,7 @@ from django.db.utils import IntegrityError
 from django.test import TestCase
 from elections.tests.factories import ElectionFactory
 from organisations.models import (
+    BoundaryReviewBody,
     DivisionGeographySubdivided,
     Organisation,
     OrganisationChangeType,
@@ -368,6 +369,17 @@ class TestOrganisation(TestCase):
 
 
 class TestOrganisationDivisionBoundaryReview(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def setUp(self):
         self.unprocessed_review = UnprocessedOrganisationBoundaryReviewFactory()
         self.processed_review = CompletedOrganisationBoundaryReviewFactory(
