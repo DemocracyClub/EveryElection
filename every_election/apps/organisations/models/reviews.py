@@ -5,7 +5,7 @@ from django.db.models import Q
 from django_extensions.db.models import TimeStampedModel
 from elections.baker import send_event
 
-from .divisions import OrganisationDivisionSet
+from .divisions import OrganisationDivisionSet, TerritoryCode
 from .organisations import OrganisationChange
 
 
@@ -253,3 +253,23 @@ class OrganisationChangeLegislation(TimeStampedModel):
         if self.legislation_title:
             return self.legislation_title
         return self.provisional_name
+
+
+class BoundaryReviewBody(models.Model):
+    """
+    An organisation that conducts boundary reviews
+    e.g: LGBCE, DBCC, etc
+    """
+
+    full_name = models.CharField(max_length=200, blank=False)
+    short_name = models.CharField(max_length=50, blank=False, unique=True)
+    url = models.URLField(blank=False)
+    territory_code = models.CharField(
+        blank=False,
+        max_length=10,
+        choices=TerritoryCode.choices,
+        verbose_name="Territory",
+    )
+    start_date = models.DateField(blank=True, null=True, default=None)
+    end_date = models.DateField(blank=True, null=True, default=None)
+    notes = models.TextField(blank=True, default="")

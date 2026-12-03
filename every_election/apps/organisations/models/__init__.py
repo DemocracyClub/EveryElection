@@ -18,6 +18,7 @@ from organisations.models.organisations import (
     OrganisationGeographySubdivided,
 )
 from organisations.models.reviews import (
+    BoundaryReviewBody,
     EditStatus,
     OCLPublicVisibility,
     OrganisationBoundaryReview,
@@ -43,6 +44,7 @@ __all__ = [
     "OrganisationChange",
     "OrganisationChangeType",
     "OrganisationChangeLegislation",
+    "BoundaryReviewBody",
     "ReviewStatus",
     "EditStatus",
     "PublicVisibility",
