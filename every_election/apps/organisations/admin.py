@@ -155,7 +155,7 @@ class OrganisationBoundaryReviewAdmin(admin.ModelAdmin):
 
     def get_inlines(self, request, obj):
         # Only display the inline correction slip a review has corrections
-        if obj.correction_slips.exists():
+        if obj and obj.correction_slips.exists():
             return [OrganisationBoundaryReviewCorrectionSliplInline]
         return super().get_inlines(request, obj)
 
