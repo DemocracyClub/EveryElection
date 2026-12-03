@@ -77,13 +77,14 @@ class OrganisationBoundaryReview(TimeStampedModel):
     objects = OrganisationBoundaryReviewQuerySet.as_manager()
 
     def __str__(self):
-        return f"{self.lgbce_review_title}"
+        return self.title
 
     @property
-    def lgbce_review_title(self):
-        return (
-            f"LGBCE review for {self.organisation.common_name} ({self.status})"
-        )
+    def title(self):
+        title = f"{self.review_body.short_name} review for {self.organisation.common_name} ({self.status})"
+        if self.effective_date:
+            title += f" {self.effective_date:%Y}"
+        return title
 
     @property
     def s3_directory_key(self):
