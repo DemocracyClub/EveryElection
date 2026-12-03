@@ -273,3 +273,9 @@ class BoundaryReviewBody(models.Model):
     start_date = models.DateField(blank=True, null=True, default=None)
     end_date = models.DateField(blank=True, null=True, default=None)
     notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        verbose_name_plural = "Boundary Review Bodies"
+
+    def __str__(self):
+        return self.full_name

@@ -6,6 +6,7 @@ from django.urls import path, reverse
 from django.views.generic import FormView
 from organisations.boundaries.lgbce_review_helper import LGBCEReviewHelper
 from organisations.models import (
+    BoundaryReviewBody,
     DivisionProblem,
     Organisation,
     OrganisationBoundaryReview,
@@ -175,6 +176,7 @@ admin.site.register(
     OrganisationChangeLegislationAdmin,
 )
 admin.site.register(OrganisationChange, OrganisationChangeAdmin)
+admin.site.register(BoundaryReviewBody)
 
 admin.site.register(Organisation, OrganisationAdmin)
 admin.site.register(OrganisationDivision, OrganisationDivisionAdmin)
