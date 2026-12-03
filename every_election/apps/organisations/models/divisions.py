@@ -11,6 +11,7 @@ from django.contrib.postgres.fields import (
     RangeBoundary,
     RangeOperators,
 )
+from django.core.exceptions import ValidationError
 from django.db import connection, transaction
 from django.db.models import Func, Q
 from django.db.models.fields import BinaryField, CharField
@@ -367,7 +368,13 @@ class OrganisationBoundaryReview(TimeStampedModel):
     boundaries_url = models.CharField(blank=True, default="")
     status = models.CharField(choices=ReviewStatus.choices)
     public_visibility = models.CharField(
-        choices=PublicVisibility.choices, default=PublicVisibility.HIDDEN
+        choices=PublicVisibility.choices,
+        default=PublicVisibility.HIDDEN,
+        help_text=(
+            "Hidden: not shown on WCIVF "
+            "Consultation: WCIVF links to consultation "
+            "Map: WCIVF shows maps with boundaries"
+        ),
     )
     latest_event = models.CharField(blank=True, default="")
     legislation_url = models.URLField(blank=True, default="")
@@ -461,6 +468,26 @@ class OrganisationBoundaryReview(TimeStampedModel):
             and self.can_make_end_date_csv
             and not self.divisionset
         )
+
+    def clean(self):
+
+        if (
+            self.public_visibility == PublicVisibility.CONSULTATION
+            and not self.consultation_url
+        ):
+            raise ValidationError(
+                {
+                    "public_visibility": "Consultation visibility requires a consultation URL"
+                }
+            )
+
+        if (
+            self.public_visibility == PublicVisibility.MAP
+            and not self.divisionset
+        ):
+            raise ValidationError(
+                {"public_visibility": "Map visibility requires a divisionset"}
+            )
 
     def save(self, push_event=True, *args, **kwargs):
         super().save(*args, **kwargs)
