@@ -4,6 +4,7 @@ from data_provider import base_data
 from django.test import TestCase
 from organisations.boundaries.boundary_bot.scraper import LgbceScraper
 from organisations.models import (
+    BoundaryReviewBody,
     OrganisationBoundaryReviewCorrectionSlip,
     ReviewStatus,
 )
@@ -19,6 +20,17 @@ from organisations.tests.factories import (
     lambda x: [],
 )
 class NotificationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def setUp(self):
         super().setUp()
         self.babergh_org = OrganisationFactory(

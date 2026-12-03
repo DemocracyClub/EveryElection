@@ -25,6 +25,7 @@ from organisations.boundaries.boundary_bot.spider import (
 )
 from organisations.boundaries.constants import LGBCE_SLUG_TO_ORG_SLUG
 from organisations.models import (
+    BoundaryReviewBody,
     EditStatus,
     Organisation,
     OrganisationBoundaryReview,
@@ -328,11 +329,14 @@ class LgbceScraper:
                 )
 
                 br = OrganisationBoundaryReview(
+                    review_body=BoundaryReviewBody.objects.get(
+                        short_name="LGBCE"
+                    ),
                     **{
                         k: v
                         for k, v in record.items()
                         if k in field_names and v
-                    }
+                    },
                 )
 
                 br.save(push_event=False)
