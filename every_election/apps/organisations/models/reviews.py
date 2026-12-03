@@ -55,6 +55,9 @@ class OrganisationBoundaryReview(TimeStampedModel):
     divisionset = models.OneToOneField(
         OrganisationDivisionSet, null=True, blank=True, on_delete=models.CASCADE
     )
+    review_body = models.ForeignKey(
+        "BoundaryReviewBody", null=True, blank=True, on_delete=models.CASCADE
+    )
     legislation_title = models.CharField(blank=True, default="")
     slug = models.CharField()
     consultation_url = models.URLField(blank=True, default="")
