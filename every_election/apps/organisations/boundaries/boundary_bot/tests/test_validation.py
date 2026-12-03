@@ -6,7 +6,7 @@ from organisations.boundaries.boundary_bot.scraper import (
     LgbceScraper,
     ScraperException,
 )
-from organisations.models.divisions import ReviewStatus
+from organisations.models import ReviewStatus
 from organisations.tests.factories import OrganisationFactory
 
 
