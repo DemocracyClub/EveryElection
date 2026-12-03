@@ -56,7 +56,7 @@ class OrganisationBoundaryReview(TimeStampedModel):
         OrganisationDivisionSet, null=True, blank=True, on_delete=models.CASCADE
     )
     review_body = models.ForeignKey(
-        "BoundaryReviewBody", null=True, blank=True, on_delete=models.CASCADE
+        "BoundaryReviewBody", on_delete=models.CASCADE
     )
     legislation_title = models.CharField(blank=True, default="")
     slug = models.CharField()
