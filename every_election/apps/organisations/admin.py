@@ -1,8 +1,10 @@
 from django import forms
 from django.contrib import admin
 from django.contrib.admin import SimpleListFilter
+from django.db.models import F
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
+from django.utils.html import format_html
 from django.views.generic import FormView
 from organisations.boundaries.lgbce_review_helper import LGBCEReviewHelper
 from organisations.models import (
@@ -152,6 +154,36 @@ class OrganisationBoundaryReviewAdmin(admin.ModelAdmin):
 
     # Detail view
     raw_id_fields = ("organisation", "divisionset")
+    # Radio buttons let each choice's label show more than one line
+    radio_fields = {"review_body": admin.VERTICAL}
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_foreignkey(
+            db_field, request, **kwargs
+        )
+        if db_field.name == "review_body":
+            formfield.queryset = formfield.queryset.order_by(
+                F("end_date").asc(nulls_first=True), "territory_code", "id"
+            )
+            formfield.label_from_instance = self._review_body_label
+        return formfield
+
+    @staticmethod
+    def _review_body_label(obj):
+        name = f"{obj} ({obj.short_name})"
+        if obj.end_date:
+            return format_html(
+                """<strong>{}</strong><br>
+                <strong>INACTIVE</strong><br>
+                {}<br>""",
+                name,
+                obj.notes,
+            )
+        return format_html(
+            """<strong>{}</strong><br>{}<br>""",
+            name,
+            obj.notes,
+        )
 
     def get_inlines(self, request, obj):
         # Only display the inline correction slip a review has corrections
