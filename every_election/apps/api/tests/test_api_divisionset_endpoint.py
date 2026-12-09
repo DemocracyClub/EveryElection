@@ -489,63 +489,77 @@ class TestDivisionSetList(DivisionSetAPITestCase):
         self.assertEqual(400, resp.status_code)
         self.assertIn("date", resp.json())
 
-    def test_filter_active(self):
-        # Django parses `?active` and `?active=` the same way
-        for query in ("?active", "?active="):
-            with self.subTest(query=query):
+    def test_filter_only_active(self):
+        for value in ("true", "TRUE", "True", "1"):
+            with self.subTest(value=value):
                 self.assertEqual(
                     [
                         "Constituencies",
                         "Current divisions",
                         "Scottish Parliament divisions",
                     ],
-                    self.get_titles(query),
+                    self.get_titles(f"?only_active={value}"),
                 )
 
-    def test_filter_future(self):
-        for query in ("?future", "?future="):
-            with self.subTest(query=query):
-                self.assertEqual(["Future divisions"], self.get_titles(query))
+    def test_filter_only_future(self):
+        for value in ("true", "TRUE", "True", "1"):
+            with self.subTest(value=value):
+                self.assertEqual(
+                    ["Future divisions"],
+                    self.get_titles(f"?only_future={value}"),
+                )
 
-    def test_flags_reject_values(self):
-        for param in ("active", "future"):
-            for value in ("true", "1", "false", "0", "maybe"):
-                with self.subTest(param=param, value=value):
-                    resp = self.client.get(
-                        f"/api/divisionsets/?{param}={value}"
-                    )
-                    self.assertEqual(400, resp.status_code)
-                    (message,) = resp.json()[param]
-                    self.assertIn("doesn't take a value", message)
+    def test_flags_off_unless_truthy(self):
+        # Django parses `?only_active` and `?only_active=` the same way
+        all_titles = self.get_titles()
+        for param in ("only_active", "only_future"):
+            for query in (
+                f"?{param}",
+                f"?{param}=",
+                f"?{param}=false",
+                f"?{param}=0",
+                f"?{param}=maybe",
+            ):
+                with self.subTest(query=query):
+                    self.assertEqual(all_titles, self.get_titles(query))
 
     def test_flags_not_in_browsable_api_filter_form(self):
-        """
-        The filter form submits every input, including empty ones, and
-        an empty value turns a flag on.
-        """
         resp = self.client.get("/api/divisionsets/", HTTP_ACCEPT="text/html")
         self.assertEqual(200, resp.status_code)
         # The form is there, with the other filters in it
         self.assertContains(resp, 'name="date"')
-        for param in ("active", "future"):
+        for param in ("only_active", "only_future"):
             with self.subTest(param=param):
                 self.assertNotContains(resp, f'name="{param}"')
 
     def test_date_filters_are_mutually_exclusive(self):
         for query, names in [
-            ("date=2026-11-12&active", "'date', 'active'"),
-            ("date=2026-11-12&future", "'date', 'future'"),
-            ("active&future", "'active', 'future'"),
-            ("date=2026-11-12&active&future", "'date', 'active', 'future'"),
+            ("date=2026-11-12&only_active=true", "'date', 'only_active'"),
+            ("date=2026-11-12&only_future=true", "'date', 'only_future'"),
+            (
+                "only_active=true&only_future=true",
+                "'only_active', 'only_future'",
+            ),
+            (
+                "date=2026-11-12&only_active=true&only_future=true",
+                "'date', 'only_active', 'only_future'",
+            ),
         ]:
             with self.subTest(query=query):
                 resp = self.client.get(f"/api/divisionsets/?{query}")
                 self.assertEqual(400, resp.status_code)
                 (message,) = resp.json()["__all__"]
                 self.assertIn(
-                    "Only one of 'date', 'active' and 'future'", message
+                    "Only one of 'date', 'only_active' and 'only_future'",
+                    message,
                 )
                 self.assertTrue(message.endswith(names), message)
+
+    def test_flags_that_are_off_are_not_mutually_exclusive(self):
+        self.assertEqual(
+            ["Old divisions", "Scottish Parliament divisions"],
+            self.get_titles("?date=2018-01-01&only_active=false&only_future=0"),
+        )
 
     def test_empty_date_is_ignored(self):
         self.assertEqual(
@@ -554,7 +568,7 @@ class TestDivisionSetList(DivisionSetAPITestCase):
                 "Current divisions",
                 "Scottish Parliament divisions",
             ],
-            self.get_titles("?active&date="),
+            self.get_titles("?only_active=true&date="),
         )
 
     def test_filter_organisation_type(self):
@@ -577,7 +591,9 @@ class TestDivisionSetList(DivisionSetAPITestCase):
     def test_combined_filters(self):
         self.assertEqual(
             ["Current divisions"],
-            self.get_titles("?active&organisation_type=local-authority"),
+            self.get_titles(
+                "?only_active=true&organisation_type=local-authority"
+            ),
         )
 
     def test_query_count(self):
@@ -705,7 +721,7 @@ class TestDivisionSetLastModified(DivisionSetAPITestCase):
     def test_list_filter_combines_with_date_filters(self):
         self.save_a_current_division()
         resp = self.client.get(
-            "/api/divisionsets/?last_modified=2026-01-15T00:00:00Z&future"
+            "/api/divisionsets/?last_modified=2026-01-15T00:00:00Z&only_future=true"
         )
         self.assertEqual(0, resp.json()["count"])
 

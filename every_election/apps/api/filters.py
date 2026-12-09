@@ -120,27 +120,25 @@ class FlagWidget(forms.HiddenInput):
         return ""
 
 
+# Matches the values the aggregator API accepts for boolean parameters
+TRUTHY_VALUES = {"1", "true"}
+
+
 class FlagField(forms.Field):
     """
-    A query parameter that turns a filter on by being present.
+    A query parameter that turns a filter on when its value is one of
+    TRUTHY_VALUES (ignoring case), e.g. `?only_active=true`.
 
-    `?active` and `?active=` will work, but any value on
-    the right raises a ValidationError.
+    Any other value, including an empty one (`?only_active` or
+    `?only_active=`), leaves the filter off.
     """
 
     widget = FlagWidget
 
     def to_python(self, value):
         if value is None:
-            # flag field not included
-            return None
-        if value == "":
-            # flag field included
-            return True
-        raise ValidationError(
-            "This filter doesn't take a value. To apply it, include the parameter on its own.",
-            code="invalid",
-        )
+            return False
+        return value.lower() in TRUTHY_VALUES
 
 
 class FlagFilter(django_filters.Filter):
@@ -148,18 +146,19 @@ class FlagFilter(django_filters.Filter):
 
 
 class DivisionSetFilterForm(forms.Form):
-    MUTUALLY_EXCLUSIVE = ("date", "active", "future")
+    MUTUALLY_EXCLUSIVE = ("date", "only_active", "only_future")
 
     def clean(self):
         """
-        `date`, `active` and `future` each restrict division sets by
-        date, so at most one of them may be supplied. This applies even
-        when a combination could be satisfied (date=<today>&active)
-        so that the rule is easy to describe.
+        `date`, `only_active` and `only_future` each restrict division
+        sets by date, so at most one of them may be supplied. This
+        applies even when a combination could be satisfied
+        (date=<today>&only_active=true) so that the rule is easy to
+        describe.
 
-        This checks cleaned values, not the raw query string, because
-        an empty `date` is ignored but an empty `active` or `future`
-        turns that flag on.
+        This checks cleaned values, not the raw query string, so that
+        an empty `date` or a flag that isn't turned on
+        (`only_future=false`) doesn't count.
         """
         cleaned_data = super().clean()
         supplied = [
@@ -167,7 +166,7 @@ class DivisionSetFilterForm(forms.Form):
         ]
         if len(supplied) > 1:
             raise ValidationError(
-                "Only one of 'date', 'active' and 'future' can be used "
+                "Only one of 'date', 'only_active' and 'only_future' can be used "
                 f"in a request, but this request has {len(supplied)}: "
                 + ", ".join(f"'{name}'" for name in supplied),
                 code="mutually_exclusive",
@@ -180,12 +179,12 @@ class DivisionSetFilter(django_filters.FilterSet):
         method="date_filter",
         label="Only division sets active on this date (yyyy-mm-dd)",
     )
-    active = FlagFilter(
-        method="active_filter",
+    only_active = FlagFilter(
+        method="only_active_filter",
         label="Only division sets active today",
     )
-    future = FlagFilter(
-        method="future_filter",
+    only_future = FlagFilter(
+        method="only_future_filter",
         label="Only division sets with start_date > today",
     )
     organisation_type = django_filters.ChoiceFilter(
@@ -201,10 +200,16 @@ class DivisionSetFilter(django_filters.FilterSet):
     def date_filter(self, queryset, name, value):
         return queryset.filter_by_date(value)
 
-    def active_filter(self, queryset, name, value):
+    # django-filter only skips a method for empty values like None and
+    # "", so these are called when a flag is False and have to check it.
+    def only_active_filter(self, queryset, name, value):
+        if not value:
+            return queryset
         return queryset.filter_by_date(datetime.date.today())
 
-    def future_filter(self, queryset, name, value):
+    def only_future_filter(self, queryset, name, value):
+        if not value:
+            return queryset
         return queryset.filter(start_date__gt=datetime.date.today())
 
     def last_modified_filter(self, queryset, name, value):
