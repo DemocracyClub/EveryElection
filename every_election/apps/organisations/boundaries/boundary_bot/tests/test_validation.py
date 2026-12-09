@@ -6,7 +6,7 @@ from organisations.boundaries.boundary_bot.scraper import (
     LgbceScraper,
     ScraperException,
 )
-from organisations.models.divisions import ReviewStatus
+from organisations.models import BoundaryReviewBody, ReviewStatus
 from organisations.tests.factories import OrganisationFactory
 
 
@@ -15,6 +15,17 @@ from organisations.tests.factories import OrganisationFactory
     lambda x: [],
 )
 class ValidationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def setUp(self):
         super().setUp()
         OrganisationFactory(official_identifier="BAB")

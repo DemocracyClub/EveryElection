@@ -2,12 +2,12 @@ from django.contrib.gis.gdal import DataSource
 from django.db import transaction
 from django.utils.text import slugify
 from organisations.boundaries.management.base import BaseBoundaryLineCommand
-from organisations.models.divisions import (
+from organisations.models import (
     DivisionGeography,
+    Organisation,
     OrganisationDivision,
     OrganisationDivisionSet,
 )
-from organisations.models.organisations import Organisation
 from storage.shapefile import pre_process_layer
 
 

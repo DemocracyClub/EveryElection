@@ -7,7 +7,7 @@ from organisations.boundaries.boundary_bot.common import (
     START_PAGE,
 )
 from organisations.boundaries.constants import LGBCE_SLUG_TO_ORG_SLUG
-from organisations.models.divisions import ReviewStatus
+from organisations.models import ReviewStatus
 from scrapy.crawler import CrawlerProcess
 
 

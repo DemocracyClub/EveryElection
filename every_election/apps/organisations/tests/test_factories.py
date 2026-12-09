@@ -1,4 +1,5 @@
 from django.test import TestCase
+from organisations.models import BoundaryReviewBody
 from organisations.tests.factories import (
     CompletedOrganisationBoundaryReviewFactory,
     DivisionGeographyFactory,
@@ -11,6 +12,17 @@ from organisations.tests.factories import (
 
 
 class TestOrganisationFactories(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def test_organisation_factory(self):
         o = OrganisationFactory()
         assert o.slug == "org-{}".format(o.official_identifier)

@@ -6,20 +6,26 @@ from organisations.models.admin import (
 from organisations.models.divisions import (
     DivisionGeography,
     DivisionGeographySubdivided,
-    OrganisationBoundaryReview,
-    OrganisationBoundaryReviewCorrectionSlip,
     OrganisationDivision,
     OrganisationDivisionSet,
-    ReviewStatus,
     TerritoryCode,
 )
 from organisations.models.organisations import (
     Organisation,
     OrganisationChange,
-    OrganisationChangeLegislation,
     OrganisationChangeType,
     OrganisationGeography,
     OrganisationGeographySubdivided,
+)
+from organisations.models.reviews import (
+    BoundaryReviewBody,
+    EditStatus,
+    OCLPublicVisibility,
+    OrganisationBoundaryReview,
+    OrganisationBoundaryReviewCorrectionSlip,
+    OrganisationChangeLegislation,
+    PublicVisibility,
+    ReviewStatus,
 )
 
 __all__ = [
@@ -38,6 +44,10 @@ __all__ = [
     "OrganisationChange",
     "OrganisationChangeType",
     "OrganisationChangeLegislation",
+    "BoundaryReviewBody",
     "ReviewStatus",
+    "EditStatus",
+    "PublicVisibility",
+    "OCLPublicVisibility",
     "TerritoryCode",
 ]

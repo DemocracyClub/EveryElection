@@ -6,7 +6,6 @@ from django.core.exceptions import ValidationError
 from django.db import connection, transaction
 from django.db.models import Q
 from django.urls import reverse
-from django_extensions.db.models import TimeStampedModel
 from model_utils import Choices
 
 from .mixins import DateConstraintMixin, DateDisplayMixin
@@ -331,64 +330,3 @@ class OrganisationChange(models.Model):
                 f"The OCL's effective_date ({ocl_effective_date}) must be between the Organisation's start date ({org_start_date}) and its end date ({org_end_date})"
             )
             raise ValidationError(**error_kwargs)
-
-
-class OCLPublicVisibility(models.TextChoices):
-    HIDDEN = "HIDDEN", "Hidden"
-    INFORM = "INFORM", "Inform"
-    MAP = "MAP", "Map"
-
-
-class OrganisationChangeLegislation(TimeStampedModel):
-    """
-    A model for legislation that can:
-
-    - Create or end organisations
-    - Modify organisation boundaries
-
-    Some examples include:
-
-    - The Surrey (Structural Changes) Order 2026: https://www.legislation.gov.uk/uksi/2026/264/made
-    - The Glasgow and North Lanarkshire Boundaries Amendment Order 2018: https://www.legislation.gov.uk/ssi/2018/308/made
-    - The Hampshire and the Solent Combined County Authority Regulations 2026: https://www.legislation.gov.uk/uksi/2026/595
-
-    """
-
-    provisional_name = models.CharField(blank=True, default="", max_length=255)
-    affected_organisations = models.ManyToManyField(
-        "Organisation",
-        through=OrganisationChange,
-        blank=True,
-    )
-    public_visibility = models.CharField(
-        choices=OCLPublicVisibility.choices, default=OCLPublicVisibility.HIDDEN
-    )
-    information_url = models.URLField(
-        blank=True,
-        default="",
-        help_text="A Link to a general, multi-org information resource",
-    )
-    explanation = models.TextField(blank=True, default="")
-    legislation_title = models.CharField(blank=True, default="")
-    legislation_url = models.URLField(blank=True, default="")
-    legislation_made = models.BooleanField(default=False)
-    effective_date = models.DateField(blank=True, null=True, default=None)
-
-    class Meta(TimeStampedModel.Meta):
-        verbose_name_plural = "Organisation Change Legislation"
-        constraints = [
-            models.CheckConstraint(
-                condition=Q(provisional_name__gt="")
-                | Q(legislation_title__gt=""),
-                name="provisional_name_or_legislation_title_not_blank",
-            )
-        ]
-
-    def __str__(self):
-        return self.generic_title
-
-    @property
-    def generic_title(self):
-        if self.legislation_title:
-            return self.legislation_title
-        return self.provisional_name

@@ -7,7 +7,8 @@ from organisations.boundaries.boundary_bot.scraper import (
     LgbceScraper,
     ScraperException,
 )
-from organisations.models.divisions import (
+from organisations.models import (
+    BoundaryReviewBody,
     EditStatus,
     OrganisationBoundaryReview,
     OrganisationBoundaryReviewCorrectionSlip,
@@ -29,6 +30,17 @@ class MockedCodeMatcherMixin:
 
 
 class TestScraper(MockedCodeMatcherMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def setUp(self):
         super().setUp()
         self.scraper = LgbceScraper(False, False)
@@ -113,6 +125,17 @@ class TestScraper(MockedCodeMatcherMixin, TestCase):
 
 
 class TestScraperSaves(MockedCodeMatcherMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        BoundaryReviewBody.objects.get_or_create(
+            short_name="LGBCE",
+            defaults={
+                "full_name": "The Local Government Boundary Commission for England",
+                "url": "https://www.lgbce.org.uk/",
+                "territory_code": "ENG",
+            },
+        )
+
     def setUp(self):
         super().setUp()
 
@@ -180,7 +203,7 @@ class TestScraperSaves(MockedCodeMatcherMixin, TestCase):
         self.scraper.data["allerdale"]["latest_event"] = "Initial Consultation"
         self.scraper.data["allerdale"]["status"] = ReviewStatus.CURRENT
 
-        with self.assertNumQueries(4):
+        with self.assertNumQueries(5):
             self.scraper.save()
 
         self.assertEqual(1, len(OrganisationBoundaryReview.objects.all()))
@@ -234,7 +257,7 @@ class TestScraperSaves(MockedCodeMatcherMixin, TestCase):
         self.scraper.data["allerdale"]["legislation_title"] = "test title"
         self.scraper.data["allerdale"]["status"] = ReviewStatus.CURRENT
 
-        with self.assertNumQueries(4):
+        with self.assertNumQueries(5):
             self.scraper.save()
 
         self.assertEqual(1, len(OrganisationBoundaryReview.objects.all()))
