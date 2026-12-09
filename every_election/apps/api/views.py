@@ -321,7 +321,8 @@ class DivisionSetViewSet(DivisionSetLookupMixin, viewsets.GenericViewSet):
         """
         All division sets, newest first.
 
-        `date`, `active` and `future` can't be combined with each other.
+        `date`, `only_active` and `only_future` can't be combined with each
+        other. The flags are turned on with a value of `1` or `true`.
         """
         # Many division sets share a start date, so order by primary key
         # as well to keep the order the same from one page to the next.
