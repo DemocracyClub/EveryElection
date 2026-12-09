@@ -151,10 +151,19 @@ class OrganisationDivisionSet(
         Where the PMTiles file can be downloaded from. Either
         PUBLIC_DATA_BUCKET if set, else PMTilesView for
         local development.
-        Does not guarantee that the file actually exists.
+
+        None if there is no file name, because pmtiles_md5_hash or the
+        organisation's slug is empty.
+
+        Does not check that the file exists, so it makes no
+        request to S3.
         """
+        try:
+            s3_key = self.pmtiles_s3_key
+        except ValueError:
+            return None
         if settings.PUBLIC_DATA_BUCKET:
-            return f"https://s3.eu-west-2.amazonaws.com/{settings.PUBLIC_DATA_BUCKET}/{self.pmtiles_s3_key}"
+            return f"https://s3.eu-west-2.amazonaws.com/{settings.PUBLIC_DATA_BUCKET}/{s3_key}"
         return reverse("pmtiles_view", args=[self.id])
 
     @property
