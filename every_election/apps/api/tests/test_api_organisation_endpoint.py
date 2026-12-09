@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.test import override_settings
 from organisations.tests.factories import (
     OrganisationFactory,
     OrganisationGeographyFactory,
@@ -101,3 +102,50 @@ class TestOrganisationAPIEndpoint(APITestCase):
         data = resp.json()
         self.assertEqual(200, resp.status_code)
         self.assertEqual([], data["results"])
+
+
+class TestProvisionalOrganisation(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        OrganisationFactory(organisation_type="local-authority")
+        OrganisationFactory(
+            official_identifier="PROV",
+            official_name="Provisional Council",
+            organisation_type="local-authority",
+            start_date=date(2016, 10, 1),
+            provisional=True,
+        )
+
+    def get_names(self, url):
+        return [
+            org["official_name"]
+            for org in self.client.get(url).json()["results"]
+        ]
+
+    def test_show_provisional_organisations_setting(self):
+        for url in [
+            "/api/organisations/",
+            "/api/organisations/local-authority/",
+            "/api/organisations/local-authority/PROV/",
+        ]:
+            with self.subTest(url=url):
+                with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=False):
+                    self.assertNotIn("Provisional Council", self.get_names(url))
+                with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=True):
+                    self.assertIn("Provisional Council", self.get_names(url))
+
+    def test_elections_with_show_provisional_organisations(self):
+        for url in [
+            "/api/organisations/local-authority/PROV/2016-10-01/",
+            "/api/organisations/local-authority/PROV/2016-10-01/elections/",
+        ]:
+            for show_provisional, status_code in [(False, 404), (True, 200)]:
+                with (
+                    self.subTest(url=url, show_provisional=show_provisional),
+                    override_settings(
+                        SHOW_PROVISIONAL_ORGANISATIONS=show_provisional
+                    ),
+                ):
+                    self.assertEqual(
+                        status_code, self.client.get(url).status_code
+                    )

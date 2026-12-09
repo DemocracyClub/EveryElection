@@ -203,10 +203,15 @@ class OrganisationViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = OrganisationSerializer
     filterset_fields = ["modified"]
 
+    def get_queryset(self):
+        if settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            return Organisation.private_objects.all()
+        return super().get_queryset()
+
     def get_object(self, **kwargs):
         kwargs["date"] = parse_date_or_404(kwargs["date"])
         try:
-            return self.queryset.get_by_date(**kwargs)
+            return self.get_queryset().get_by_date(**kwargs)
         except Organisation.DoesNotExist:
             raise Http404()
 
@@ -264,7 +269,7 @@ class OrganisationViewSet(viewsets.ReadOnlyModelViewSet):
 
     def filter(self, request, **kwargs):
         kwargs.pop("format", None)
-        orgs = self.queryset.filter(**kwargs)
+        orgs = self.get_queryset().filter(**kwargs)
 
         page = self.paginate_queryset(orgs)
         if page is not None:
@@ -304,15 +309,9 @@ class DivisionSetViewSet(DivisionSetLookupMixin, viewsets.GenericViewSet):
     The organisation and division set active on the given dates will be returned.
     """
 
-    # The routes nested under an organisation find it with
-    # DivisionSetLookupMixin, which uses Organisation.public_objects and
-    # so excludes provisional organisations. The flat list needs the
-    # same filter to make sure we don't return their division sets.
-    queryset = (
-        OrganisationDivisionSet.objects.filter(organisation__provisional=False)
-        .select_related("organisation")
-        .with_last_modified()
-    )
+    queryset = OrganisationDivisionSet.objects.select_related(
+        "organisation"
+    ).with_last_modified()
     serializer_class = DivisionSetSummarySerializer
     # Only used by list(). The routes nested under an organisation don't
     # call filter_queryset().
@@ -332,6 +331,16 @@ class DivisionSetViewSet(DivisionSetLookupMixin, viewsets.GenericViewSet):
         page = self.paginate_queryset(queryset)
         serializer = self.get_serializer(page, many=True)
         return self.get_paginated_response(serializer.data)
+
+    def get_queryset(self):
+        # Used by list() and organisation_list(). The other routes find
+        # the organisation with DivisionSetLookupMixin, which only finds
+        # provisional organisations when SHOW_PROVISIONAL_ORGANISATIONS
+        # is True, so this applies the same rule to division sets.
+        queryset = super().get_queryset()
+        if not settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            queryset = queryset.filter(organisation__provisional=False)
+        return queryset
 
     def get_divisionset_queryset(self, organisation):
         return (

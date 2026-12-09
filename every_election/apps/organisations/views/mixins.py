@@ -1,4 +1,5 @@
 from core.helpers import parse_date_or_404
+from django.conf import settings
 from django.http import Http404
 from organisations.models import Organisation, OrganisationDivisionSet
 
@@ -13,11 +14,13 @@ class DivisionSetLookupMixin:
     that existed on that date, and `divset_date` matches that
     organisation's division set that was active on that date.
 
-    Override get_organisation_queryset() to choose which organisations
-    can be found. The default excludes provisional organisations.
+    Provisional organisations are only found when
+    SHOW_PROVISIONAL_ORGANISATIONS is True.
     """
 
     def get_organisation_queryset(self):
+        if settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            return Organisation.private_objects.all()
         return Organisation.public_objects.all()
 
     def get_organisation(self) -> Organisation:

@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from factories import (
     OrganisationDivisionSetFactory,
+    OrganisationFactory,
 )
 
 PUBLIC_DATA_BUCKET = "test-pmtiles-store"
@@ -46,6 +47,20 @@ class TestPMTilesView(TestCase):
         test_url = reverse("pmtiles_view", args=[self.divisionset.id])
         resp = self.client.get(test_url)
         self.assertEqual(resp.status_code, 200)
+
+    def test_provisional_organisation(self):
+        divisionset = OrganisationDivisionSetFactory(
+            organisation=OrganisationFactory(provisional=True),
+            pmtiles_md5_hash="test_hash",
+        )
+        static_path = f"{settings.STATIC_ROOT}/pmtiles-store"
+        with open(f"{static_path}/{divisionset.pmtiles_file_name}", "w") as f:
+            f.write("dummy data")
+        test_url = reverse("pmtiles_view", args=[divisionset.id])
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=False):
+            self.assertEqual(404, self.client.get(test_url).status_code)
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=True):
+            self.assertEqual(200, self.client.get(test_url).status_code)
 
     def test_accepts_range_requests(self):
         test_url = reverse("pmtiles_view", args=[self.divisionset.id])
