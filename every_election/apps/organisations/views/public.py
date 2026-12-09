@@ -22,16 +22,24 @@ from organisations.views.mixins import DivisionSetLookupMixin
 
 class SupportedOrganisationsView(ListView):
     template_name = "organisations/supported_organisations.html"
-    queryset = Organisation.public_objects.all().order_by(
-        "organisation_type", "common_name"
-    )
+
+    def get_queryset(self):
+        if settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            organisations = Organisation.private_objects.all()
+        else:
+            organisations = Organisation.public_objects.all()
+        return organisations.order_by("organisation_type", "common_name")
 
 
 class OrganisationsFilterView(TemplateView):
     template_name = "organisations/organisation_filter.html"
 
     def get_context_data(self, **kwargs):
-        orgs = Organisation.public_objects.all().filter(**kwargs)
+        if settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            orgs = Organisation.private_objects.all()
+        else:
+            orgs = Organisation.public_objects.all()
+        orgs = orgs.filter(**kwargs)
         if not orgs.exists():
             raise Http404()
 
@@ -64,12 +72,14 @@ class OrganisationDetailView(TemplateView):
             others_q | pcc_q | mayor_q | ref_q
         )
 
+        if settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            organisations = Organisation.private_objects.all()
+        else:
+            organisations = Organisation.public_objects.all()
         try:
-            obj = (
-                Organisation.public_objects.all()
-                .prefetch_related(Prefetch("election_set", elections))
-                .get_by_date(**kwargs)
-            )
+            obj = organisations.prefetch_related(
+                Prefetch("election_set", elections)
+            ).get_by_date(**kwargs)
         except Organisation.DoesNotExist:
             raise Http404()
 
@@ -124,10 +134,12 @@ class DivisionsetRedirectView(View):
     """
 
     def get(self, request, divisionset_id):
-        divisionset = get_object_or_404(
-            OrganisationDivisionSet.objects.select_related("organisation"),
-            pk=divisionset_id,
+        queryset = OrganisationDivisionSet.objects.select_related(
+            "organisation"
         )
+        if not settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            queryset = queryset.filter(organisation__provisional=False)
+        divisionset = get_object_or_404(queryset, pk=divisionset_id)
         return HttpResponseRedirect(divisionset.get_absolute_url())
 
 
@@ -141,13 +153,6 @@ class DivisionsetDetailView(DivisionSetLookupMixin, DetailView):
 
     model = OrganisationDivisionSet
     context_object_name = "divisionset"
-
-    def get_organisation_queryset(self):
-        # Before division sets had natural-key URLs this page served any
-        # division set by primary key, including those belonging to
-        # provisional organisations. Looking the organisation up with
-        # private_objects keeps that the case.
-        return Organisation.private_objects.all()
 
     def get_object(self, queryset=None):
         return self.get_divisionset()
@@ -187,10 +192,13 @@ class PMtilesView(View):
     """
 
     def get(self, request, divisionset_id):
+        queryset = OrganisationDivisionSet.objects.select_related(
+            "organisation"
+        )
+        if not settings.SHOW_PROVISIONAL_ORGANISATIONS:
+            queryset = queryset.filter(organisation__provisional=False)
         try:
-            divset = OrganisationDivisionSet.objects.select_related(
-                "organisation"
-            ).get(id=divisionset_id)
+            divset = queryset.get(id=divisionset_id)
         except OrganisationDivisionSet.DoesNotExist:
             raise Http404("DivisionSet not found")
 

@@ -14,5 +14,7 @@ SLACK_WEBHOOK_URL = ""
 AWS_STORAGE_BUCKET_NAME = "notice-of-election-dev"
 LGBCE_BUCKET = None
 
+# Matches prod env
+SHOW_PROVISIONAL_ORGANISATIONS = False
 
 os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"

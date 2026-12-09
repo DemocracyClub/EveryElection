@@ -28,6 +28,8 @@ def str_bool_to_bool(str_bool):
 # Set DC_ENVIRONMENT
 DC_ENVIRONMENT = os.environ.get("DC_ENVIRONMENT", "local")
 
+# Only show provisional organisations and their division sets locally
+SHOW_PROVISIONAL_ORGANISATIONS = DC_ENVIRONMENT == "local"
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("EE_SECRET_KEY", "CHANGE THIS!!!")

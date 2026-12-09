@@ -225,15 +225,20 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
             "'2016-02-30' is not a valid yyyy-mm-dd date", resp.json()["detail"]
         )
 
-    def test_provisional_organisation_not_found(self):
+    def test_provisional_organisation(self):
         org = OrganisationFactory(official_identifier="PROV", provisional=True)
         OrganisationDivisionSetFactory(
             organisation=org, start_date="2017-01-01", end_date=None
         )
-        resp = self.client.get(
-            "/api/organisations/local-authority/PROV/2016-10-01/division_sets/2017-01-01/"
-        )
-        self.assertEqual(404, resp.status_code)
+        url = "/api/organisations/local-authority/PROV/2016-10-01/division_sets/2017-01-01/"
+        for show_provisional, status_code in [(False, 404), (True, 200)]:
+            with (
+                self.subTest(show_provisional=show_provisional),
+                override_settings(
+                    SHOW_PROVISIONAL_ORGANISATIONS=show_provisional
+                ),
+            ):
+                self.assertEqual(status_code, self.client.get(url).status_code)
 
     def test_multiple_division_types(self):
         data = self.client.get(f"{SP_ORG_URL}/division_sets/2011-05-05/").json()
@@ -355,12 +360,21 @@ class TestDivisionSetOrganisationList(DivisionSetAPITestCase):
         )
         self.assertEqual(404, resp.status_code)
 
-    def test_provisional_organisation_not_found(self):
-        OrganisationFactory(official_identifier="PROV", provisional=True)
-        resp = self.client.get(
+    def test_provisional_organisation(self):
+        OrganisationDivisionSetFactory(
+            organisation=OrganisationFactory(
+                official_identifier="PROV", provisional=True
+            ),
+        )
+        url = (
             "/api/organisations/local-authority/PROV/2016-10-01/division_sets/"
         )
-        self.assertEqual(404, resp.status_code)
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=False):
+            self.assertEqual(404, self.client.get(url).status_code)
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=True):
+            resp = self.client.get(url)
+            self.assertEqual(200, resp.status_code)
+            self.assertEqual(1, resp.json()["count"])
 
     def test_query_count(self):
         # organisation, count, division sets
@@ -443,16 +457,21 @@ class TestDivisionSetList(DivisionSetAPITestCase):
         self.assertEqual(3, len(data["results"]))
         self.assertIsNotNone(data["next"])
 
-    def test_excludes_provisional_organisations(self):
+    def test_provisional_organisations(self):
         OrganisationDivisionSetFactory(
             organisation=OrganisationFactory(
                 official_identifier="PROV", provisional=True
             ),
             short_title="Provisional organisation divisions",
         )
-        self.assertNotIn(
-            "Provisional organisation divisions", self.get_titles()
-        )
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=False):
+            self.assertNotIn(
+                "Provisional organisation divisions", self.get_titles()
+            )
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=True):
+            self.assertIn(
+                "Provisional organisation divisions", self.get_titles()
+            )
 
     def test_filter_date(self):
         self.assertEqual(

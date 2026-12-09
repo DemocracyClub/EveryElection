@@ -72,16 +72,23 @@ class TestDivisionsetDetailView(DivisionSetViewTestCase):
 
     def test_provisional_organisation(self):
         """
-        Division sets of provisional organisations were viewable at
-        their primary-key URL, so they still are at the new one.
+        Division sets of provisional organisations are only served when
+        SHOW_PROVISIONAL_ORGANISATIONS is True.
         """
         divset = OrganisationDivisionSetFactory(
             organisation=OrganisationFactory(
                 official_identifier="PROV", provisional=True
             ),
         )
-        resp = self.client.get(divset.get_absolute_url())
-        self.assertEqual(200, resp.status_code)
+        url = divset.get_absolute_url()
+        for show_provisional, status_code in [(False, 404), (True, 200)]:
+            with (
+                self.subTest(show_provisional=show_provisional),
+                override_settings(
+                    SHOW_PROVISIONAL_ORGANISATIONS=show_provisional
+                ),
+            ):
+                self.assertEqual(status_code, self.client.get(url).status_code)
 
     def test_organisation_page_links_to_division_sets(self):
         resp = self.client.get(f"{ORG_URL}/")
@@ -107,6 +114,22 @@ class TestDivisionsetRedirectView(DivisionSetViewTestCase):
     def test_non_numeric_primary_key(self):
         resp = self.client.get("/organisations/divisionsets/abc/")
         self.assertEqual(404, resp.status_code)
+
+    def test_provisional_organisation(self):
+        divset = OrganisationDivisionSetFactory(
+            organisation=OrganisationFactory(
+                official_identifier="PROV", provisional=True
+            ),
+        )
+        url = f"/organisations/divisionsets/{divset.pk}/"
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=False):
+            self.assertEqual(404, self.client.get(url).status_code)
+        with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=True):
+            self.assertRedirects(
+                self.client.get(url),
+                divset.get_absolute_url(),
+                status_code=302,
+            )
 
 
 class TestDivisionsetListRedirectView(DivisionSetViewTestCase):
