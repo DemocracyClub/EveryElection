@@ -21,7 +21,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
     https://www.registers.service.gov.uk/registers/statistical-geography-local-government-district-nir
     """
 
-    division_sets = {}
+    divisionsets = {}
     divisions = []
     start_date = "2014-05-22"
 
@@ -29,7 +29,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
         csv_data = self.load_data(options)
 
         # first pass over the csv builds the division sets
-        self.create_division_sets(csv_data)
+        self.create_divisionsets(csv_data)
 
         # second pass over the csv builds the divisions
         self.create_divisions(csv_data)
@@ -45,10 +45,10 @@ class Command(ReadFromCSVMixin, BaseCommand):
             date=datetime.datetime.strptime("2015-04-01", "%Y-%m-%d").date(),
         )
 
-    def create_division_sets(self, csv_data):
+    def create_divisionsets(self, csv_data):
         for line in csv_data:
             org = self.get_org_from_line(line)
-            self.division_sets[org.official_identifier] = (
+            self.divisionsets[org.official_identifier] = (
                 OrganisationDivisionSet(
                     organisation=org,
                     start_date=self.start_date,
@@ -64,7 +64,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
         for line in csv_data:
             org = self.get_org_from_line(line)
             id_ = "gss:{}".format(line["District Electoral Area GSS code"])
-            div_set = self.division_sets[org.official_identifier]
+            div_set = self.divisionsets[org.official_identifier]
             div = OrganisationDivision(
                 official_identifier=id_,
                 temp_id="",

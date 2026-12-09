@@ -36,15 +36,15 @@ class DivisionSetViewTestCase(TestCase):
         )
 
 
-class TestDivisionsetDetailView(DivisionSetViewTestCase):
+class TestDivisionSetDetailView(DivisionSetViewTestCase):
     def test_get_absolute_url(self):
         self.assertEqual(
-            f"{ORG_URL}/division_sets/2019-05-02/",
+            f"{ORG_URL}/divisionsets/2019-05-02/",
             self.current_divset.get_absolute_url(),
         )
 
     def test_detail_page(self):
-        resp = self.client.get(f"{ORG_URL}/division_sets/2019-05-02/")
+        resp = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/")
         self.assertEqual(200, resp.status_code)
         self.assertEqual(self.current_divset, resp.context["divisionset"])
         self.assertContains(resp, "Current divisions")
@@ -52,7 +52,7 @@ class TestDivisionsetDetailView(DivisionSetViewTestCase):
 
     def test_dates_match_within_lifetime(self):
         resp = self.client.get(
-            "/organisations/local-authority/TEST1/2024-01-01/division_sets/2018-06-15/"
+            "/organisations/local-authority/TEST1/2024-01-01/divisionsets/2018-06-15/"
         )
         self.assertEqual(200, resp.status_code)
         self.assertEqual(self.old_divset, resp.context["divisionset"])
@@ -60,12 +60,12 @@ class TestDivisionsetDetailView(DivisionSetViewTestCase):
     def test_not_found(self):
         for url in [
             # before the first division set
-            f"{ORG_URL}/division_sets/2001-01-01/",
+            f"{ORG_URL}/divisionsets/2001-01-01/",
             # no such organisation
-            "/organisations/local-authority/NOPE/2016-10-01/division_sets/2019-05-02/",
+            "/organisations/local-authority/NOPE/2016-10-01/divisionsets/2019-05-02/",
             # not dates
-            f"{ORG_URL}/division_sets/2019-13-45/",
-            "/organisations/local-authority/TEST1/2019-13-45/division_sets/2019-05-02/",
+            f"{ORG_URL}/divisionsets/2019-13-45/",
+            "/organisations/local-authority/TEST1/2019-13-45/divisionsets/2019-05-02/",
         ]:
             with self.subTest(url=url):
                 self.assertEqual(404, self.client.get(url).status_code)
@@ -90,20 +90,20 @@ class TestDivisionsetDetailView(DivisionSetViewTestCase):
             ):
                 self.assertEqual(status_code, self.client.get(url).status_code)
 
-    def test_organisation_page_links_to_division_sets(self):
+    def test_organisation_page_links_to_divisionsets(self):
         resp = self.client.get(f"{ORG_URL}/")
-        self.assertContains(resp, f'href="{ORG_URL}/division_sets/2019-05-02/"')
-        self.assertContains(resp, f'href="{ORG_URL}/division_sets/2016-10-01/"')
+        self.assertContains(resp, f'href="{ORG_URL}/divisionsets/2019-05-02/"')
+        self.assertContains(resp, f'href="{ORG_URL}/divisionsets/2016-10-01/"')
 
 
-class TestDivisionsetRedirectView(DivisionSetViewTestCase):
+class TestDivisionSetRedirectView(DivisionSetViewTestCase):
     def test_primary_key_url_redirects(self):
         resp = self.client.get(
             f"/organisations/divisionsets/{self.current_divset.pk}/"
         )
         self.assertRedirects(
             resp,
-            f"{ORG_URL}/division_sets/2019-05-02/",
+            f"{ORG_URL}/divisionsets/2019-05-02/",
             status_code=302,
         )
 
@@ -132,16 +132,16 @@ class TestDivisionsetRedirectView(DivisionSetViewTestCase):
             )
 
 
-class TestDivisionsetListRedirectView(DivisionSetViewTestCase):
+class TestDivisionSetListRedirectView(DivisionSetViewTestCase):
     def test_redirects_to_organisation_page(self):
-        resp = self.client.get(f"{ORG_URL}/division_sets/")
+        resp = self.client.get(f"{ORG_URL}/divisionsets/")
         self.assertRedirects(resp, f"{ORG_URL}/", status_code=302)
 
     def test_keeps_requested_date(self):
         # The organisation page accepts any date in the organisation's
         # lifetime, so there's no need to look it up to redirect.
         resp = self.client.get(
-            "/organisations/local-authority/TEST1/2024-01-01/division_sets/"
+            "/organisations/local-authority/TEST1/2024-01-01/divisionsets/"
         )
         self.assertRedirects(
             resp,
@@ -162,11 +162,11 @@ class TestPMTilesViewInProduction(DivisionSetViewTestCase):
         )
         self.assertRedirects(
             resp,
-            f"{ORG_URL}/division_sets/2019-05-02/",
+            f"{ORG_URL}/divisionsets/2019-05-02/",
             fetch_redirect_response=False,
         )
 
     @override_settings(PUBLIC_DATA_BUCKET="test-bucket")
-    def test_unknown_division_set(self):
+    def test_unknown_divisionset(self):
         resp = self.client.get(reverse("pmtiles_view", args=[999999]))
         self.assertEqual(404, resp.status_code)

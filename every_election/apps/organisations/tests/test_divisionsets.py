@@ -14,7 +14,7 @@ from organisations.tests.factories import (
 )
 
 
-def test_division_set_by_date(db):
+def test_divisionset_by_date(db):
     """
     Test that we can get a division set by a given date
     """
@@ -190,14 +190,14 @@ class TestWithLastModified:
             2026, 1, 1, tzinfo=UTC
         )
 
-    def test_division_saved_after_division_set(self, divset):
+    def test_division_saved_after_divisionset(self, divset):
         with freeze_time("2026-02-01"):
             OrganisationDivisionFactory(divisionset=divset)
         assert self.get_last_modified(divset) == datetime(
             2026, 2, 1, tzinfo=UTC
         )
 
-    def test_division_set_saved_after_divisions(self, divset):
+    def test_divisionset_saved_after_divisions(self, divset):
         with freeze_time("2026-02-01"):
             OrganisationDivisionFactory(divisionset=divset)
         with freeze_time("2026-03-01"):
@@ -215,14 +215,14 @@ class TestWithLastModified:
             2026, 3, 1, tzinfo=UTC
         )
 
-    def test_ignores_other_division_sets_divisions(self, divset):
+    def test_ignores_other_divisionsets_divisions(self, divset):
         with freeze_time("2026-02-01"):
             OrganisationDivisionFactory()
         assert self.get_last_modified(divset) == datetime(
             2026, 1, 1, tzinfo=UTC
         )
 
-    def test_one_row_per_division_set(self, divset):
+    def test_one_row_per_divisionset(self, divset):
         OrganisationDivisionFactory(divisionset=divset)
         OrganisationDivisionFactory(divisionset=divset)
         assert OrganisationDivisionSet.objects.with_last_modified().count() == 1

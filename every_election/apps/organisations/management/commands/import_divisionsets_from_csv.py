@@ -38,7 +38,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
 
     # dict of DivisionSet objects keyed by organisation
     # (because we can't have >1 active DivisionSets for an organisation)
-    division_sets = {}
+    divisionsets = {}
     # list of divisions
     divisions = []
     S3_BUCKET_NAME = settings.LGBCE_BUCKET
@@ -49,7 +49,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
         csv_data = self.load_data(options)
 
         # first pass over the csv builds the division sets
-        self.create_division_sets(csv_data)
+        self.create_divisionsets(csv_data)
 
         # second pass over the csv builds the divisions
         self.create_divisions(csv_data)
@@ -91,7 +91,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
             )
         return divsets.latest().end_date + datetime.timedelta(days=1)
 
-    def create_division_sets(self, csv_data):
+    def create_divisionsets(self, csv_data):
         for line in csv_data:
             org = self.get_org_from_line(line)
 
@@ -105,7 +105,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
                 # the end date of the previous DivisionSet
                 start_date = self.get_start_date(org)
 
-            self.division_sets[org.official_identifier] = (
+            self.divisionsets[org.official_identifier] = (
                 OrganisationDivisionSet(
                     organisation=org,
                     start_date=start_date,
@@ -158,7 +158,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
         for line in csv_data:
             line["Name"] = line["Name"].replace("’", "'")
             org = self.get_org_from_line(line)
-            div_set = self.division_sets[org.official_identifier]
+            div_set = self.divisionsets[org.official_identifier]
             div_identifier = self.get_identifier_from_line(div_set, line)
             division = self.create_div_from_line(div_set, div_identifier, line)
             self.divisions.append(division)

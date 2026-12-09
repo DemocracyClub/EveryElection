@@ -27,7 +27,7 @@ class DivisionSetGeographyImporter:
     def __init__(
         self,
         data,
-        division_set,
+        divisionset,
         name_column="name",
         name_map={},
         srid=27700,
@@ -44,10 +44,10 @@ class DivisionSetGeographyImporter:
         self.name_column = name_column
         self.source = source
 
-        if not isinstance(division_set, OrganisationDivisionSet):
-            error = "param 'division_set' must be an instance of organisations.models.OrganisationDivisionSet"
+        if not isinstance(divisionset, OrganisationDivisionSet):
+            error = "param 'divisionset' must be an instance of organisations.models.OrganisationDivisionSet"
             raise TypeError(error)
-        self.div_set = division_set
+        self.div_set = divisionset
 
         if not isinstance(name_map, dict):
             raise TypeError("param 'name_map' must be an instance of dict")

@@ -35,7 +35,7 @@ class CEDBackportGSSCodesTests(TestCase):
         }
 
         organisation = OrganisationFactory(slug="cambridgeshire")
-        division_set = OrganisationDivisionSetFactory(organisation=organisation)
+        divisionset = OrganisationDivisionSetFactory(organisation=organisation)
 
         sample_divisions = [
             "abbey",
@@ -46,7 +46,7 @@ class CEDBackportGSSCodesTests(TestCase):
 
         for slug in sample_divisions:
             OrganisationDivisionFactory(
-                divisionset=division_set,
+                divisionset=divisionset,
                 division_type="CED",
                 official_identifier="CAM:" + slug,
                 slug=slug,

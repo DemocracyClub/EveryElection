@@ -124,7 +124,7 @@ class SingleBoundaryReviewView(DetailView):
     slug_url_kwarg = "boundary_review_id"
 
 
-class DivisionsetRedirectView(View):
+class DivisionSetRedirectView(View):
     """
     Division set pages used to live at /organisations/divisionsets/{pk}/.
     Redirect those URLs to the natural-key URL.
@@ -143,12 +143,12 @@ class DivisionsetRedirectView(View):
         return HttpResponseRedirect(divisionset.get_absolute_url())
 
 
-class DivisionsetListRedirectView(RedirectView):
+class DivisionSetListRedirectView(RedirectView):
     permanent = False
     pattern_name = "organisation_view"
 
 
-class DivisionsetDetailView(DivisionSetLookupMixin, DetailView):
+class DivisionSetDetailView(DivisionSetLookupMixin, DetailView):
     template_name = "organisations/divisionset_detail.html"
 
     model = OrganisationDivisionSet
