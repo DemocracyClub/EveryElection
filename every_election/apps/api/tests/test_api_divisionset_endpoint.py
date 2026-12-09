@@ -90,7 +90,7 @@ class DivisionSetAPITestCase(APITestCase):
 
 class TestDivisionSetDetail(DivisionSetAPITestCase):
     def test_detail(self):
-        resp = self.client.get(f"{ORG_URL}/division_sets/2019-05-02/")
+        resp = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/")
         self.assertEqual(200, resp.status_code)
         data = resp.json()
         self.assertEqual(
@@ -112,7 +112,7 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
             list(data.keys()),
         )
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2019-05-02/", data["url"]
+            f"{HOST}{ORG_URL}/divisionsets/2019-05-02/", data["url"]
         )
         self.assertEqual("2019-05-02", data["start_date"])
         self.assertEqual("2027-05-05", data["end_date"])
@@ -139,19 +139,19 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
         )
 
     def test_replaces_and_replaced_by(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2019-05-02/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/").json()
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2016-10-01/", data["replaces"]
+            f"{HOST}{ORG_URL}/divisionsets/2016-10-01/", data["replaces"]
         )
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2027-05-06/", data["replaced_by"]
+            f"{HOST}{ORG_URL}/divisionsets/2027-05-06/", data["replaced_by"]
         )
 
     def test_replaces_and_replaced_by_at_ends(self):
-        first = self.client.get(f"{ORG_URL}/division_sets/2016-10-01/").json()
+        first = self.client.get(f"{ORG_URL}/divisionsets/2016-10-01/").json()
         self.assertIsNone(first["replaces"])
         self.assertIsNotNone(first["replaced_by"])
-        last = self.client.get(f"{ORG_URL}/division_sets/2027-05-06/").json()
+        last = self.client.get(f"{ORG_URL}/divisionsets/2027-05-06/").json()
         self.assertIsNotNone(last["replaces"])
         self.assertIsNone(last["replaced_by"])
 
@@ -161,19 +161,18 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
             start_date="2000-01-01",
             end_date=None,
         )
-        first = self.client.get(f"{ORG_URL}/division_sets/2016-10-01/").json()
+        first = self.client.get(f"{ORG_URL}/divisionsets/2016-10-01/").json()
         self.assertIsNone(first["replaces"])
 
     def test_format_suffix(self):
-        resp = self.client.get(f"{ORG_URL}/division_sets/2019-05-02.json")
+        resp = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02.json")
         self.assertEqual(200, resp.status_code)
         data = resp.json()
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2019-05-02.json", data["url"]
+            f"{HOST}{ORG_URL}/divisionsets/2019-05-02.json", data["url"]
         )
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2027-05-06.json",
-            data["replaced_by"],
+            f"{HOST}{ORG_URL}/divisionsets/2027-05-06.json", data["replaced_by"]
         )
 
     def test_dates_match_within_lifetime(self):
@@ -182,43 +181,43 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
         the response always use the start dates.
         """
         resp = self.client.get(
-            "/api/organisations/local-authority/TEST1/2024-01-01/division_sets/2025-06-15/"
+            "/api/organisations/local-authority/TEST1/2024-01-01/divisionsets/2025-06-15/"
         )
         self.assertEqual(200, resp.status_code)
         data = resp.json()
         self.assertEqual("Current divisions", data["short_title"])
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2019-05-02/", data["url"]
+            f"{HOST}{ORG_URL}/divisionsets/2019-05-02/", data["url"]
         )
 
     def test_end_date_is_inclusive(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2027-05-05/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2027-05-05/").json()
         self.assertEqual("Current divisions", data["short_title"])
 
-    def test_open_ended_division_set(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2099-01-01/").json()
+    def test_open_ended_divisionset(self):
+        data = self.client.get(f"{ORG_URL}/divisionsets/2099-01-01/").json()
         self.assertEqual("Future divisions", data["short_title"])
 
-    def test_date_before_first_division_set_not_found(self):
-        resp = self.client.get(f"{ORG_URL}/division_sets/2001-01-01/")
+    def test_date_before_first_divisionset_not_found(self):
+        resp = self.client.get(f"{ORG_URL}/divisionsets/2001-01-01/")
         self.assertEqual(404, resp.status_code)
 
     def test_organisation_not_found(self):
         resp = self.client.get(
-            "/api/organisations/local-authority/NOPE/2016-10-01/division_sets/2019-05-02/"
+            "/api/organisations/local-authority/NOPE/2016-10-01/divisionsets/2019-05-02/"
         )
         self.assertEqual(404, resp.status_code)
 
     def test_impossible_dates_not_found(self):
         # Each request uses a different date so the message shows which
         # URL segment was rejected.
-        resp = self.client.get(f"{ORG_URL}/division_sets/2019-13-45/")
+        resp = self.client.get(f"{ORG_URL}/divisionsets/2019-13-45/")
         self.assertEqual(404, resp.status_code)
         self.assertEqual(
             "'2019-13-45' is not a valid yyyy-mm-dd date", resp.json()["detail"]
         )
         resp = self.client.get(
-            "/api/organisations/local-authority/TEST1/2016-02-30/division_sets/2019-05-02/"
+            "/api/organisations/local-authority/TEST1/2016-02-30/divisionsets/2019-05-02/"
         )
         self.assertEqual(404, resp.status_code)
         self.assertEqual(
@@ -230,7 +229,7 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
         OrganisationDivisionSetFactory(
             organisation=org, start_date="2017-01-01", end_date=None
         )
-        url = "/api/organisations/local-authority/PROV/2016-10-01/division_sets/2017-01-01/"
+        url = "/api/organisations/local-authority/PROV/2016-10-01/divisionsets/2017-01-01/"
         for show_provisional, status_code in [(False, 404), (True, 200)]:
             with (
                 self.subTest(show_provisional=show_provisional),
@@ -241,7 +240,7 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
                 self.assertEqual(status_code, self.client.get(url).status_code)
 
     def test_multiple_division_types(self):
-        data = self.client.get(f"{SP_ORG_URL}/division_sets/2011-05-05/").json()
+        data = self.client.get(f"{SP_ORG_URL}/divisionsets/2011-05-05/").json()
         self.assertEqual(["SPC", "SPE"], data["division_types"])
         self.assertEqual(
             ["Edinburgh Central", "Glasgow Kelvin", "Lothian"],
@@ -250,7 +249,7 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
 
     def test_filter_divisions_by_type(self):
         data = self.client.get(
-            f"{SP_ORG_URL}/division_sets/2011-05-05/?division_type=SPC"
+            f"{SP_ORG_URL}/divisionsets/2011-05-05/?division_type=SPC"
         ).json()
         self.assertEqual(
             ["Edinburgh Central", "Glasgow Kelvin"],
@@ -261,7 +260,7 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
 
     def test_filter_divisions_by_type_no_match(self):
         resp = self.client.get(
-            f"{ORG_URL}/division_sets/2019-05-02/?division_type=nope"
+            f"{ORG_URL}/divisionsets/2019-05-02/?division_type=nope"
         )
         self.assertEqual(200, resp.status_code)
         self.assertEqual([], resp.json()["divisions"])
@@ -270,7 +269,7 @@ class TestDivisionSetDetail(DivisionSetAPITestCase):
         # organisation, division set, division types, replaces,
         # replaced_by, divisions
         with self.assertNumQueries(6):
-            self.client.get(f"{ORG_URL}/division_sets/2019-05-02/")
+            self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/")
 
 
 SUMMARY_FIELDS = [
@@ -293,7 +292,7 @@ class TestDivisionSetOrganisationList(DivisionSetAPITestCase):
             organisation=OrganisationFactory(official_identifier="TEST2")
         )
 
-        resp = self.client.get(f"{ORG_URL}/division_sets/")
+        resp = self.client.get(f"{ORG_URL}/divisionsets/")
         self.assertEqual(200, resp.status_code)
         data = resp.json()
         self.assertEqual(
@@ -306,18 +305,18 @@ class TestDivisionSetOrganisationList(DivisionSetAPITestCase):
         )
         self.assertEqual(SUMMARY_FIELDS, list(data["results"][0].keys()))
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2027-05-06/",
+            f"{HOST}{ORG_URL}/divisionsets/2027-05-06/",
             data["results"][0]["url"],
         )
 
     def test_format_suffix(self):
-        resp = self.client.get(f"{ORG_URL}/division_sets.json")
+        resp = self.client.get(f"{ORG_URL}/divisionsets.json")
         self.assertEqual(200, resp.status_code)
         self.assertEqual(3, resp.json()["count"])
 
     def test_organisation_date_matches_within_lifetime(self):
         resp = self.client.get(
-            "/api/organisations/local-authority/TEST1/2024-01-01/division_sets/"
+            "/api/organisations/local-authority/TEST1/2024-01-01/divisionsets/"
         )
         self.assertEqual(200, resp.status_code)
         self.assertEqual(3, resp.json()["count"])
@@ -339,24 +338,24 @@ class TestDivisionSetOrganisationList(DivisionSetAPITestCase):
             short_title="Next generation divisions",
         )
         data = self.client.get(
-            "/api/organisations/local-authority/TEST1/2030-01-02/division_sets/"
+            "/api/organisations/local-authority/TEST1/2030-01-02/divisionsets/"
         ).json()
         self.assertEqual(
             ["Next generation divisions"],
             [result["short_title"] for result in data["results"]],
         )
 
-    def test_organisation_without_division_sets(self):
+    def test_organisation_without_divisionsets(self):
         OrganisationFactory(official_identifier="TEST2")
         resp = self.client.get(
-            "/api/organisations/local-authority/TEST2/2016-10-01/division_sets/"
+            "/api/organisations/local-authority/TEST2/2016-10-01/divisionsets/"
         )
         self.assertEqual(200, resp.status_code)
         self.assertEqual([], resp.json()["results"])
 
     def test_organisation_not_found(self):
         resp = self.client.get(
-            "/api/organisations/local-authority/NOPE/2016-10-01/division_sets/"
+            "/api/organisations/local-authority/NOPE/2016-10-01/divisionsets/"
         )
         self.assertEqual(404, resp.status_code)
 
@@ -366,9 +365,7 @@ class TestDivisionSetOrganisationList(DivisionSetAPITestCase):
                 official_identifier="PROV", provisional=True
             ),
         )
-        url = (
-            "/api/organisations/local-authority/PROV/2016-10-01/division_sets/"
-        )
+        url = "/api/organisations/local-authority/PROV/2016-10-01/divisionsets/"
         with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=False):
             self.assertEqual(404, self.client.get(url).status_code)
         with override_settings(SHOW_PROVISIONAL_ORGANISATIONS=True):
@@ -379,7 +376,7 @@ class TestDivisionSetOrganisationList(DivisionSetAPITestCase):
     def test_query_count(self):
         # organisation, count, division sets
         with self.assertNumQueries(3):
-            self.client.get(f"{ORG_URL}/division_sets/")
+            self.client.get(f"{ORG_URL}/divisionsets/")
 
 
 @freeze_time("2026-11-12")
@@ -408,14 +405,14 @@ class TestDivisionSetList(DivisionSetAPITestCase):
         )
 
     def get_titles(self, query=""):
-        resp = self.client.get(f"/api/division_sets/{query}")
+        resp = self.client.get(f"/api/divisionsets/{query}")
         self.assertEqual(200, resp.status_code, resp.content)
         data = resp.json()
         self.assertEqual(data["count"], len(data["results"]))
         return [result["short_title"] for result in data["results"]]
 
     def test_list(self):
-        resp = self.client.get("/api/division_sets/")
+        resp = self.client.get("/api/divisionsets/")
         self.assertEqual(200, resp.status_code)
         data = resp.json()
         self.assertEqual(
@@ -434,25 +431,25 @@ class TestDivisionSetList(DivisionSetAPITestCase):
         )
         self.assertEqual(SUMMARY_FIELDS, list(data["results"][0].keys()))
         self.assertEqual(
-            f"{HOST}{ORG_URL}/division_sets/2027-05-06/",
+            f"{HOST}{ORG_URL}/divisionsets/2027-05-06/",
             data["results"][0]["url"],
         )
 
     def test_format_suffix(self):
-        resp = self.client.get("/api/division_sets.json")
+        resp = self.client.get("/api/divisionsets.json")
         self.assertEqual(200, resp.status_code)
         self.assertEqual(5, resp.json()["count"])
 
     def test_listed_in_api_root(self):
         data = self.client.get("/api/").json()
-        self.assertEqual(f"{HOST}/api/division_sets/", data["division_sets"])
+        self.assertEqual(f"{HOST}/api/divisionsets/", data["divisionsets"])
 
     def test_no_route_by_primary_key(self):
-        resp = self.client.get(f"/api/division_sets/{self.parl_divset.pk}/")
+        resp = self.client.get(f"/api/divisionsets/{self.parl_divset.pk}/")
         self.assertEqual(404, resp.status_code)
 
     def test_pagination(self):
-        data = self.client.get("/api/division_sets/?limit=3").json()
+        data = self.client.get("/api/divisionsets/?limit=3").json()
         self.assertEqual(5, data["count"])
         self.assertEqual(3, len(data["results"]))
         self.assertIsNotNone(data["next"])
@@ -488,7 +485,7 @@ class TestDivisionSetList(DivisionSetAPITestCase):
         )
 
     def test_filter_date_invalid(self):
-        resp = self.client.get("/api/division_sets/?date=yesterday")
+        resp = self.client.get("/api/divisionsets/?date=yesterday")
         self.assertEqual(400, resp.status_code)
         self.assertIn("date", resp.json())
 
@@ -515,7 +512,7 @@ class TestDivisionSetList(DivisionSetAPITestCase):
             for value in ("true", "1", "false", "0", "maybe"):
                 with self.subTest(param=param, value=value):
                     resp = self.client.get(
-                        f"/api/division_sets/?{param}={value}"
+                        f"/api/divisionsets/?{param}={value}"
                     )
                     self.assertEqual(400, resp.status_code)
                     (message,) = resp.json()[param]
@@ -526,7 +523,7 @@ class TestDivisionSetList(DivisionSetAPITestCase):
         The filter form submits every input, including empty ones, and
         an empty value turns a flag on.
         """
-        resp = self.client.get("/api/division_sets/", HTTP_ACCEPT="text/html")
+        resp = self.client.get("/api/divisionsets/", HTTP_ACCEPT="text/html")
         self.assertEqual(200, resp.status_code)
         # The form is there, with the other filters in it
         self.assertContains(resp, 'name="date"')
@@ -542,7 +539,7 @@ class TestDivisionSetList(DivisionSetAPITestCase):
             ("date=2026-11-12&active&future", "'date', 'active', 'future'"),
         ]:
             with self.subTest(query=query):
-                resp = self.client.get(f"/api/division_sets/?{query}")
+                resp = self.client.get(f"/api/divisionsets/?{query}")
                 self.assertEqual(400, resp.status_code)
                 (message,) = resp.json()["__all__"]
                 self.assertIn(
@@ -566,13 +563,13 @@ class TestDivisionSetList(DivisionSetAPITestCase):
         )
 
     def test_filter_organisation_type_rejects_unknown_values(self):
-        resp = self.client.get("/api/division_sets/?organisation_type=nope")
+        resp = self.client.get("/api/divisionsets/?organisation_type=nope")
         self.assertEqual(400, resp.status_code)
         (message,) = resp.json()["organisation_type"]
         self.assertIn("Select a valid choice", message)
 
     def test_organisation_type_is_dropdown_in_browsable_api(self):
-        resp = self.client.get("/api/division_sets/", HTTP_ACCEPT="text/html")
+        resp = self.client.get("/api/divisionsets/", HTTP_ACCEPT="text/html")
         self.assertEqual(200, resp.status_code)
         self.assertContains(resp, '<select name="organisation_type"')
         self.assertContains(resp, '<option value="parl">parl</option>')
@@ -586,7 +583,7 @@ class TestDivisionSetList(DivisionSetAPITestCase):
     def test_query_count(self):
         # count, division sets
         with self.assertNumQueries(2):
-            self.client.get("/api/division_sets/")
+            self.client.get("/api/divisionsets/")
 
 
 class TestDivisionSetPMTilesURL(DivisionSetAPITestCase):
@@ -599,7 +596,7 @@ class TestDivisionSetPMTilesURL(DivisionSetAPITestCase):
 
     @override_settings(PUBLIC_DATA_BUCKET="test-bucket")
     def test_links_to_s3(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2019-05-02/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/").json()
         self.assertEqual(
             f"https://s3.eu-west-2.amazonaws.com/test-bucket/pmtiles-store/{self.file_name}",
             data["pmtiles_url"],
@@ -607,7 +604,7 @@ class TestDivisionSetPMTilesURL(DivisionSetAPITestCase):
 
     @override_settings(PUBLIC_DATA_BUCKET=None)
     def test_links_to_local_file_view(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2019-05-02/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/").json()
         self.assertEqual(
             f"{HOST}/organisations/boundaries/pmtiles/{self.current_divset.pk}/",
             data["pmtiles_url"],
@@ -615,25 +612,25 @@ class TestDivisionSetPMTilesURL(DivisionSetAPITestCase):
 
     @override_settings(PUBLIC_DATA_BUCKET="test-bucket")
     def test_null_without_hash(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2016-10-01/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2016-10-01/").json()
         self.assertIsNone(data["pmtiles_url"])
 
     @override_settings(PUBLIC_DATA_BUCKET=None)
     def test_null_without_hash_locally(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2016-10-01/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2016-10-01/").json()
         self.assertIsNone(data["pmtiles_url"])
 
     @override_settings(PUBLIC_DATA_BUCKET="test-bucket")
     def test_null_without_organisation_slug(self):
         self.org.slug = ""
         self.org.save()
-        data = self.client.get(f"{ORG_URL}/division_sets/2019-05-02/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/").json()
         self.assertIsNone(data["pmtiles_url"])
 
     @override_settings(PUBLIC_DATA_BUCKET="test-bucket")
     def test_does_not_check_file_exists(self):
         with patch("organisations.models.divisions.S3Wrapper") as s3_wrapper:
-            self.client.get(f"{ORG_URL}/division_sets/2019-05-02/")
+            self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/")
         s3_wrapper.assert_not_called()
 
 
@@ -655,11 +652,11 @@ class TestDivisionSetLastModified(DivisionSetAPITestCase):
 
     def test_detail(self):
         self.save_a_current_division()
-        data = self.client.get(f"{ORG_URL}/division_sets/2019-05-02/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2019-05-02/").json()
         self.assertEqual("2026-02-01T00:00:00Z", data["last_modified"])
 
     def test_detail_without_divisions(self):
-        data = self.client.get(f"{ORG_URL}/division_sets/2016-10-01/").json()
+        data = self.client.get(f"{ORG_URL}/divisionsets/2016-10-01/").json()
         self.assertEqual("2026-01-01T00:00:00Z", data["last_modified"])
 
     def test_organisation_list(self):
@@ -670,7 +667,7 @@ class TestDivisionSetLastModified(DivisionSetAPITestCase):
                 "Current divisions": "2026-02-01T00:00:00Z",
                 "Old divisions": "2026-01-01T00:00:00Z",
             },
-            self.get_last_modified_by_title(f"{ORG_URL}/division_sets/"),
+            self.get_last_modified_by_title(f"{ORG_URL}/divisionsets/"),
         )
 
     def test_list(self):
@@ -682,13 +679,13 @@ class TestDivisionSetLastModified(DivisionSetAPITestCase):
                 "Old divisions": "2026-01-01T00:00:00Z",
                 "Scottish Parliament divisions": "2026-01-01T00:00:00Z",
             },
-            self.get_last_modified_by_title("/api/division_sets/"),
+            self.get_last_modified_by_title("/api/divisionsets/"),
         )
 
     def test_list_filter(self):
         self.save_a_current_division()
         resp = self.client.get(
-            "/api/division_sets/?last_modified=2026-01-15T00:00:00Z"
+            "/api/divisionsets/?last_modified=2026-01-15T00:00:00Z"
         )
         self.assertEqual(200, resp.status_code)
         data = resp.json()
@@ -701,17 +698,17 @@ class TestDivisionSetLastModified(DivisionSetAPITestCase):
     def test_list_filter_excludes_equal_timestamp(self):
         self.save_a_current_division()
         resp = self.client.get(
-            "/api/division_sets/?last_modified=2026-02-01T00:00:00Z"
+            "/api/divisionsets/?last_modified=2026-02-01T00:00:00Z"
         )
         self.assertEqual(0, resp.json()["count"])
 
     def test_list_filter_combines_with_date_filters(self):
         self.save_a_current_division()
         resp = self.client.get(
-            "/api/division_sets/?last_modified=2026-01-15T00:00:00Z&future"
+            "/api/divisionsets/?last_modified=2026-01-15T00:00:00Z&future"
         )
         self.assertEqual(0, resp.json()["count"])
 
     def test_list_filter_invalid(self):
-        resp = self.client.get("/api/division_sets/?last_modified=nope")
+        resp = self.client.get("/api/divisionsets/?last_modified=nope")
         self.assertEqual(400, resp.status_code)

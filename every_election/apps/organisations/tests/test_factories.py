@@ -27,7 +27,7 @@ class TestOrganisationFactories(TestCase):
         o = OrganisationFactory()
         assert o.slug == "org-{}".format(o.official_identifier)
 
-    def test_organisation_division_set_factory(self):
+    def test_organisation_divisionset_factory(self):
         ods = OrganisationDivisionSetFactory()
         assert ods.organisation.slug.startswith("org-")
 

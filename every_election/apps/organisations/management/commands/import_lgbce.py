@@ -59,7 +59,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         srid = int(options["srid"])
-        divset = self.get_division_set(options["org"])
+        divset = self.get_divisionset(options["org"])
         tempdir = None
         try:
             (tempdir, data) = self.get_data(options["s3"])
@@ -129,7 +129,7 @@ class Command(BaseCommand):
             # re-throw any other error
             raise
 
-    def get_division_set(self, org_code):
+    def get_divisionset(self, org_code):
         org = (
             Organisation.public_objects.filter(
                 organisation_type="local-authority"

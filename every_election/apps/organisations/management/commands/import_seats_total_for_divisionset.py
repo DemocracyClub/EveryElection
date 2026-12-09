@@ -22,13 +22,13 @@ class Command(ReadFromCSVMixin, BaseCommand):
         )
 
     def handle(self, *args, **options):
-        division_set = OrganisationDivisionSet.objects.get(
+        divisionset = OrganisationDivisionSet.objects.get(
             pk=options["divisionset"]
         )
         csv_data = self.load_data(options)
 
         division_names = set(
-            division_set.divisions.values_list("name", flat=True)
+            divisionset.divisions.values_list("name", flat=True)
         )
         csv_names = {r["name"] for r in csv_data}
         if division_names != csv_names:
@@ -41,7 +41,7 @@ class Command(ReadFromCSVMixin, BaseCommand):
             self.stderr.write("\t" + "\n\t".join(csv_names - division_names))
 
         for line in csv_data:
-            division: OrganisationDivision = division_set.divisions.get(
+            division: OrganisationDivision = divisionset.divisions.get(
                 name=line["name"]
             )
             if division.seats_total and not options["override"]:

@@ -177,11 +177,11 @@ class UpdateEndDatesTests(TestCase):
         # no end dates should have changed
         self.assertNoChanges()
 
-    def test_invalid_division_set(self):
+    def test_invalid_divisionset(self):
         # org is valid but divset start_date not found
         dirname = os.path.dirname(os.path.abspath(__file__))
         filename = os.path.abspath(
-            os.path.join(dirname, "test_data/invalid_division_set.csv")
+            os.path.join(dirname, "test_data/invalid_divisionset.csv")
         )
         cmd = Command()
 

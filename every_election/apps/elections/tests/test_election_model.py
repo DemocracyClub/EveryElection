@@ -616,9 +616,9 @@ class TestCleanMethod(TestCase):
 
     def _make_ballot(self, **kwargs):
         organisation = OrganisationFactory(territory_code="ENG")
-        division_set = OrganisationDivisionSetFactory(organisation=organisation)
+        divisionset = OrganisationDivisionSetFactory(organisation=organisation)
         division = OrganisationDivisionFactory(
-            divisionset=division_set, territory_code="ENG"
+            divisionset=divisionset, territory_code="ENG"
         )
         defaults = {
             "election_id": f"local.test.test-div.{self.POLL_DATE}",
