@@ -454,6 +454,26 @@ class TestOrganisationDivisionBoundaryReview(TestCase):
             self.processed_review.generic_title,
         )
 
+    def test_clean_with_valid_consultation_visibility(self):
+        self.incomplete_review.public_visibility = "CONSULTATION"
+        self.incomplete_review.clean()
+
+    def test_clean_with_invalid_consultation_visibility(self):
+        self.incomplete_review.public_visibility = "CONSULTATION"
+        self.incomplete_review.consultation_url = None
+        with self.assertRaises(ValidationError):
+            self.incomplete_review.clean()
+
+    def test_clean_with_valid_map_visibility(self):
+        self.processed_review.public_visibility = "MAP"
+        self.processed_review.clean()
+
+    def test_clean_with_invalid_map_visibility(self):
+        self.processed_review.public_visibility = "MAP"
+        self.processed_review.divisionset = None
+        with self.assertRaises(ValidationError):
+            self.processed_review.clean()
+
 
 class TestOrganisationChangeLegislation(TestCase):
     def test_constraint_provisional_name_or_legislation_title_blank(self):
