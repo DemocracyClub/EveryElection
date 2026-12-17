@@ -64,6 +64,17 @@ class OrganisationProblemTests(TestCase):
         self.assertTrue(problem.no_electedrole)
         self.assertEqual("No associated ElectedRole", problem.problem_text)
 
+    def test_combined_authority_no_electedrole_not_divisionset(self):
+        org = OrganisationFactory(organisation_type="combined-authority")
+        OrganisationGeographyFactory(organisation=org)
+
+        self.assertEqual(len(OrganisationProblem.objects.all()), 1)
+        problem = OrganisationProblem.objects.all()[0]
+        self.assertFalse(problem.no_geography)
+        self.assertTrue(problem.no_divisionset)
+        self.assertTrue(problem.no_electedrole)
+        self.assertEqual("No associated ElectedRole", problem.problem_text)
+
     def test_all_ok(self):
         org = OrganisationFactory()
         OrganisationDivisionSetFactory(organisation=org)
