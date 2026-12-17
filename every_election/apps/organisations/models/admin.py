@@ -135,14 +135,44 @@ class OrganisationProblem(Organisation):
     def no_electedrole(self):
         return len(self.electedrole.all()) == 0
 
+    def divisionset_problem_applies(self):
+        """Missing DivisionSets are not errors for every organisation type.
+
+        Combined authorities and police areas have no divisions. The Greater
+        London Authority is stored as a local authority but also has none.
+        This matches the exceptions in OrganisationProblemManager.
+        """
+        if self.organisation_type in ("combined-authority", "police-area"):
+            return False
+        return not (
+            self.organisation_type == "local-authority"
+            and self.official_name == "Greater London Authority"
+        )
+
     @property
     def problem_text(self):
-        if self.no_geography:
-            return "No associated OrganisationGeography"
-        if self.no_divisionset:
-            return "No associated DivisionSet"
-        if self.no_electedrole:
-            return "No associated ElectedRole"
+        # Report the first error that both applies to this organisation
+        # type and is actually present in the data.
+        checks = (
+            (
+                lambda: True,
+                lambda: self.no_geography,
+                "No associated OrganisationGeography",
+            ),
+            (
+                self.divisionset_problem_applies,
+                lambda: self.no_divisionset,
+                "No associated DivisionSet",
+            ),
+            (
+                lambda: True,
+                lambda: self.no_electedrole,
+                "No associated ElectedRole",
+            ),
+        )
+        for applicable, present, text in checks:
+            if applicable() and present():
+                return text
         return ""
 
     class Meta:
