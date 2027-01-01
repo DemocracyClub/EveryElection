@@ -16,6 +16,7 @@ from elections.forms import (
     ElectionTypeForm,
     MayorPCCBallotTypeFormSet,
 )
+from elections.id_creator_dates import default_poll_date_parts
 from elections.models import (
     Document,
     ElectedRole,
@@ -219,13 +220,7 @@ class IDCreatorWizard(NamedUrlSessionWizardView):
                 if isinstance(radar_date, list):
                     return {"date": radar_date}
 
-            return {
-                "date": [
-                    "",
-                    (datetime.date.today() + datetime.timedelta(days=45)).month,
-                    datetime.date.today().year,
-                ]
-            }
+            return {"date": default_poll_date_parts()}
 
         if (
             radar_id := self.storage.extra_data.get("radar_id")
