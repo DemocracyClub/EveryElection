@@ -27,6 +27,7 @@ from uk_geo_utils.models import Onspd
 
 from .baker import send_event
 from .managers import PrivateElectionsManager, PublicElectionsManager
+from .notice_filename import notice_filename
 
 
 class ElectionCancellationReason(models.TextChoices):
@@ -964,9 +965,7 @@ class Document(models.Model):
         # copy a notice of election document to our s3 bucket
         # because it won't stay on the council website forever
 
-        filename = url.split("/")[-1]
-        if filename == "":
-            filename = "Notice_of_Election"
+        filename = notice_filename(url)
         with tempfile.NamedTemporaryFile() as tmp:
             urllib.request.urlretrieve(url, tmp.name)
             self.uploaded_file.save(
