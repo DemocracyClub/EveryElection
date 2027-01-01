@@ -25,6 +25,7 @@ from uk_election_timetables.election_ids import (
 )
 from uk_geo_utils.models import Onspd
 
+from .ancestors import ancestor_pks
 from .baker import send_event
 from .managers import PrivateElectionsManager, PublicElectionsManager
 
@@ -908,6 +909,14 @@ class ModerationHistory(TimeStampedModel):
             # is found by the importer looking for recent changes
             self.election.current_status = self.status.short_label
             self.election.save()
+            # Importers follow the parent, not the ballot. Touch the parents'
+            # modified time without save(), which would rewrite geography and
+            # every child ballot.
+            parent_ids = ancestor_pks(self.election)
+            if parent_ids:
+                Election.private_objects.filter(pk__in=parent_ids).update(
+                    modified=self.election.modified
+                )
 
         if (
             push_event
